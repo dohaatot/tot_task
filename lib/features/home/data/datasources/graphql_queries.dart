@@ -1,0 +1,50 @@
+final String getCategoriesQuery = '''
+query GetCategories(\$after: String, \$sort: String) {
+    categories(storeId: "alkhbaz", first: 10, after: \$after, sort: \$sort) {
+     pageInfo {
+            endCursor
+        }
+        items {
+            id
+            imgSrc
+            code
+            name
+            outline
+            path
+            hasParent
+        }
+    }
+}
+
+''';
+final String getProductsQuery = '''
+query GetProducts(\$after: String, \$sort: String) {
+    products(storeId: "alkhbaz", first: 10, after: \$after, sort: \$sort) {
+     pageInfo {
+            endCursor
+        }
+        items {
+            id
+            code
+            catalogId
+            productType
+            minQuantity
+            maxQuantity
+            outline
+            name
+            imgSrc
+            outerId
+            brandName
+            hasVariations
+            inWishlist
+            slug
+            prices {
+                actual {
+                    amount
+                }
+            }
+        }
+    }
+}
+
+''';
