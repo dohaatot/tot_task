@@ -27,7 +27,7 @@ class HomeCubit extends Cubit<HomeStates> {
     await fetchProducts(null);
     await getToken();
     await fetchUserData();
-    emit(HomeLoaded());
+   // emit(HomeLoaded());
   }
 
   Future<String?> getToken() async {

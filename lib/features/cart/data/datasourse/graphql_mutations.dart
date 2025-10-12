@@ -10,6 +10,11 @@ mutation AddItemToCart($cartId: String!, $productId: String!, $userId: String!) 
         }
     ) {
         id
+        itemsCount
+         items {
+            id
+            name
+        }
     }
 }
 ''';
@@ -25,7 +30,13 @@ mutation RemoveCartItem($lineItemId: String!, $cartId: String!, $userId: String!
             }
     ) {
         id
-        warnings {
+        itemsCount
+        itemsCount
+        items {
+            id
+            name
+        }
+         warnings {
             errorCode
             errorMessage
             objectId
@@ -33,4 +44,54 @@ mutation RemoveCartItem($lineItemId: String!, $cartId: String!, $userId: String!
         }
     }
 }
+''';
+
+final String changeQuantityMutation = r'''
+mutation ChangeCartItemQuantity($quantity: Int!, $lineItemId: String!, $cartId: String!, $userId: String!) {
+    changeCartItemQuantity(
+        command: {
+            storeId: "alkhbaz"
+            userId: $userId
+            cartId: $cartId
+            lineItemId: $lineItemId
+            quantity: $quantity
+        }
+    ) {
+        id
+        itemsCount
+        itemsQuantity
+        items {
+            id
+            imageUrl
+            name
+            quantity
+        }
+    }
+}
+
+''';
+
+final addAddressMutation = r'''
+mutation AddOrUpdateCartAddress ($cartId: String!, $userId: String!, $city: String!, $countryName: String!, $line1: String!, $firstName: String!, $lastName: String!, $email: String!, $phone: String!) {
+    addOrUpdateCartAddress(
+        command: {
+            address: {
+              city: $city
+              countryName: $countryName
+              line1: $line1
+              firstName: $firstName
+              lastName: $lastName
+              email: $email
+              phone: $phone
+            }
+            storeId: "alkhbaz"
+            userId: $userId
+            cartId: $cartId
+        }
+    ) {
+        id
+        name
+    }
+}
+
 ''';

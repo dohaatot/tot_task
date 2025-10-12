@@ -5,25 +5,19 @@ query Cart($userId: String) {
     storeId: "alkhbaz"
     userId: $userId
     currencyCode: "EGP"
-  ) {
-    id
-    status
-    itemsCount
-    itemsQuantity
-    items {
-            product {
-                id
-                productType
-                name
-                imgSrc
-                inWishlist
-                price {
-                    actual {
-                        amount
-                        }
-                }
+  ){
+        id
+        itemsCount
+        items {
+            id
+            imageUrl
+            name
+            quantity
+            listPrice {
+                amount
             }
         }
-  }
+    }
+
 }
 ''';

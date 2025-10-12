@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
@@ -7,15 +9,9 @@ import 'package:tot_task/features/cart/data/datasourse/graphql_mutations.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_queries.dart';
 
 import '../../domain/entities/cart_item.dart';
-import '../../domain/usecases/cart_usecases.dart';
 import 'states.dart';
 
 class CartCubit extends Cubit<CartState> {
-  final GetAllCartItems getAllCartItemsUseCase;
-  final AddCartItem addCartItemUseCase;
-  final UpdateCartItem updateCartItemUseCase;
-  final DeleteCartItem deleteCartItemUseCase;
-  final ClearCart clearCartUseCase;
   final TextEditingController discountController = TextEditingController();
   final Map<String, CartItem> _cartItems = {};
   final Map<String, double> discounts = {
@@ -26,13 +22,7 @@ class CartCubit extends Cubit<CartState> {
   String? _appliedDiscountCode;
   bool isAppliedDiscount = false;
 
-  CartCubit(
-    this.getAllCartItemsUseCase,
-    this.addCartItemUseCase,
-    this.updateCartItemUseCase,
-    this.deleteCartItemUseCase,
-    this.clearCartUseCase,
-  ) : super(CartInitial());
+  CartCubit() : super(CartInitial());
 
   @override
   Future<void> close() {
@@ -41,6 +31,14 @@ class CartCubit extends Cubit<CartState> {
   }
 
   static CartCubit get(context) => BlocProvider.of(context);
+
+  final TextEditingController firstNameController = TextEditingController();
+  final TextEditingController lastNameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController countryController = TextEditingController();
+  final TextEditingController addressController = TextEditingController();
 
   Map<String, CartItem> get items => _cartItems;
   bool isInCart(String productId) => _cartItems.containsKey(productId);
@@ -81,10 +79,11 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> init() async => loadCart();
-
   Future<void> loadCart() async {
     emit(CartLoading());
+    cartItemsList.clear();
     final userId = await CacheHelper.getData(key: 'userId');
+
     try {
       final result = await client.value.query(
         QueryOptions(
@@ -94,21 +93,23 @@ class CartCubit extends Cubit<CartState> {
       );
 
       final cartData = result.data?['cart'];
-      final cartId = result.data?['cart']['id'];
+      final cartId = cartData?['id'];
+      cartCount = cartData?['itemsCount'];
+
       await CacheHelper.putString(key: 'cartId', value: cartId);
+      await CacheHelper.putInt(key: 'cartCount', value: cartCount);
 
       final List<dynamic> items = cartData?['items'] ?? [];
 
       final List<CartItem> cartItems =
           items.map((item) {
-            final product = item['product'];
             return CartItem(
-              category: product['productType'] ?? '',
-              image: product['imgSrc'] ?? '',
-              title: product['name'] ?? '',
-              productId: product['id'].toString(),
-              price: (product['price']?['actual']?['amount'] ?? 0).toDouble(),
-              quantity: 1,
+              category: '',
+              image: item['imageUrl'] ?? '',
+              title: item['name'] ?? '',
+              productId: item['id'],
+              price: (item['listPrice']?['amount'] ?? 0).toDouble(),
+              quantity: item['quantity'] ?? 1,
             );
           }).toList();
 
@@ -123,7 +124,6 @@ class CartCubit extends Cubit<CartState> {
   Future<void> addItem(CartItem item) async {
     String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
     final String? userId = await CacheHelper.getData(key: 'userId');
-    print(userId);
 
     if (cartId == '') {
       await loadCart();
@@ -140,6 +140,10 @@ class CartCubit extends Cubit<CartState> {
       ),
     );
 
+    log(result.data.toString());
+    cartCount = result.data?['addItem']['itemsCount'];
+    await CacheHelper.putInt(key: 'cartCount', value: cartCount);
+
     final existingItem = _cartItems[item.productId];
     final updatedItem =
         existingItem != null
@@ -150,35 +154,14 @@ class CartCubit extends Cubit<CartState> {
 
     try {
       if (existingItem != null) {
-        await updateCartItemUseCase(updatedItem);
+        //   await updateCartItemUseCase(updatedItem);
       } else {
-        await addCartItemUseCase(item);
+        //   await addCartItemUseCase(item);
       }
 
       emit(CartUpdated());
     } catch (e) {
       emit(CartError("Failed to add item"));
-    }
-  }
-
-  Future<void> removeItem(String productId) async {
-    final existingItem = _cartItems[productId];
-    if (existingItem == null) return;
-
-    final updatedQuantity = existingItem.quantity - 1;
-
-    try {
-      if (updatedQuantity > 0) {
-        final updatedItem = existingItem.copyWith(quantity: updatedQuantity);
-        _cartItems[productId] = updatedItem;
-        await updateCartItemUseCase(updatedItem);
-      } else {
-        _cartItems.remove(productId);
-        await deleteCartItemUseCase(productId);
-      }
-      emit(CartUpdated());
-    } catch (e) {
-      emit(CartError("Failed to remove item"));
     }
   }
 
@@ -199,20 +182,88 @@ class CartCubit extends Cubit<CartState> {
           },
         ),
       );
+      cartCount = result.data?['addItem']['itemsCount'];
+      await CacheHelper.putInt(key: 'cartCount', value: cartCount);
     } catch (e) {}
 
     try {
-      await deleteCartItemUseCase(productId);
       emit(CartUpdated());
     } catch (e) {
       emit(CartError("Failed to delete item"));
     }
   }
 
+  Future<void> changeCartItemQuantity(String productId, String type) async {
+    String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
+    final String? userId = await CacheHelper.getData(key: 'userId');
+    final existingItem = _cartItems[productId];
+    late final int updatedQuantity;
+    if (existingItem == null) return;
+
+    if (type == 'add') {
+      updatedQuantity = existingItem.quantity + 1;
+    } else {
+      updatedQuantity = existingItem.quantity - 1;
+    }
+
+    try {
+      if (updatedQuantity > 0) {
+        final updatedItem = existingItem.copyWith(quantity: updatedQuantity);
+        _cartItems[productId] = updatedItem;
+        await client.value.mutate(
+          MutationOptions(
+            document: gql(changeQuantityMutation),
+            variables: {
+              'cartId': cartId,
+              'lineItemId': productId,
+              'userId': userId,
+              'quantity': updatedQuantity,
+            },
+          ),
+        );
+        emit(CartUpdated());
+      } else {
+        await deleteItem(productId);
+      }
+    } catch (e) {
+      emit(CartError("Failed to remove item"));
+    }
+  }
+
+  Future<void> addAdress() async {
+    String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
+    final String? userId = await CacheHelper.getData(key: 'userId');
+  
+    try {
+      final result = await client.value.mutate(
+        MutationOptions(
+          document: gql(addAddressMutation),
+          variables: {
+            'cartId': cartId,
+            'userId': userId,
+            'city': cityController.text,
+            'countryName': countryController.text,
+            'line1': addressController.text,
+            'firstName': firstNameController.text,
+            'lastName': lastNameController.text,
+            'email': emailController.text,
+            'phone': phoneController.text,
+          },
+        ),
+      );
+      print('ttttttttttttttttttt');
+      print(result.data);
+      print('ttttttttttttttttttt');
+    } catch (e) {
+      print('Error while adding address: $e');
+      emit(CartError("Failed to clear cart"));
+    }
+  }
+
   Future<void> clearCart() async {
     _cartItems.clear();
     try {
-      await clearCartUseCase();
+      // await clearCartUseCase();
       emit(CartUpdated());
     } catch (e) {
       emit(CartError("Failed to clear cart"));

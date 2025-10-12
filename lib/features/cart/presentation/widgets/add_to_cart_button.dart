@@ -44,22 +44,13 @@ class CartButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                onPressed: () => cubit.removeItem(productId),
+                onPressed: () => cubit.changeCartItemQuantity(productId, 'remove'),
                 icon: Icon(Icons.remove, color: AppColors.white, size: size.sp),
               ),
               Text("$quantity",
                   style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold)),
               IconButton(
-                onPressed: () => cubit.addItem(
-                  CartItem(
-                    productId: productId,
-                    title: title,
-                    category: category,
-                    image: image,
-                    price: price,
-                    quantity: 1,
-                  ),
-                ),
+                onPressed: () =>  cubit.changeCartItemQuantity(productId, 'add'),
                 icon: Icon(Icons.add, color: AppColors.white, size: size.sp),
               ),
             ],

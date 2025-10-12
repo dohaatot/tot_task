@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tot_task/core/graphql/sort_keys.dart';
 import 'package:tot_task/core/helpers/spacing_helper.dart';
 import 'package:tot_task/core/widgets/sort_widget.dart';
+import 'package:tot_task/features/cart/presentation/cart_cubit/cubit.dart';
 import '../../../../core/theme/theme_cubit/cubit.dart';
 import '../../../../core/theme/theme_cubit/states.dart';
 import '../../../../core/widgets/app_bar_actions.dart';
@@ -26,6 +27,7 @@ class HomeScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => HomeCubit()..init()),
+        BlocProvider(create: (_) => CartCubit()..loadCart()),
         BlocProvider(create: (_) => BottomNavCubit()),
       ],
       child: const _HomeScreenView(),

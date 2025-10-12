@@ -18,43 +18,46 @@ class CartScreen extends StatelessWidget {
         centerTitle: true,
         leading: BackArrow(),
       ),
-      body: BlocConsumer<CartCubit, CartState>(
-        listener: (context, state) {},
-        builder: (context, state) {
-          if (state is CartLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: BlocProvider(
+        create: (context) => CartCubit()..loadCart(),
+        child: BlocConsumer<CartCubit, CartState>(
+          listener: (context, state) {},
+          builder: (context, state) {
+            if (state is CartLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (state is CartError) {
-            return Center(child: Text(state.message));
-          }
+            if (state is CartError) {
+              return Center(child: Text(state.message));
+            }
 
-          final cubit = CartCubit.get(context);
-          final cartItems = cubit.cartItemsList;
+            final cubit = CartCubit.get(context);
+            final cartItems = cubit.cartItemsList;
 
-          if (cartItems.isEmpty) {
-            return const Center(child: Text("Cart is empty"));
-          }
+            if (cartItems.isEmpty) {
+              return const Center(child: Text("Cart is empty"));
+            }
 
-          return Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView.separated(
-                    itemCount: cartItems.length,
-                    separatorBuilder: (_, __) => SizedBox(height: 12.h),
-                    itemBuilder: (_, index) {
-                      return CartItemRow(item: cartItems[index]);
-                    },
+            return Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: cartItems.length,
+                      separatorBuilder: (_, __) => SizedBox(height: 12.h),
+                      itemBuilder: (_, index) {
+                        return CartItemRow(item: cartItems[index]);
+                      },
+                    ),
                   ),
-                ),
-                SizedBox(height: 20.h),
-                CartSummary(cartItems: cartItems),
-              ],
-            ),
-          );
-        },
+                  SizedBox(height: 20.h),
+                  CartSummary(cartItems: cartItems),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

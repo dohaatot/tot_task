@@ -68,7 +68,7 @@ class CartItemRow extends StatelessWidget {
                 children: [
                   QuantityButton(
                     icon: Icons.remove,
-                    onTap: () => cubit.removeItem(item.productId),
+                    onTap: () =>  cubit.changeCartItemQuantity(item.productId, 'remove'),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 15.w),
@@ -76,7 +76,7 @@ class CartItemRow extends StatelessWidget {
                   ),
                   QuantityButton(
                     icon: Icons.add,
-                    onTap: () => cubit.addItem(item),
+                    onTap: () =>  cubit.changeCartItemQuantity(item.productId, 'add'),
                   ),
                 ],
               ),

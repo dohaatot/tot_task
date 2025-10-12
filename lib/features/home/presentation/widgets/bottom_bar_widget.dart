@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tot_task/core/constant/constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/helpers/spacing_helper.dart';
 import '../../../cart/presentation/cart_cubit/cubit.dart';
@@ -25,8 +26,6 @@ class CustomBottomBar extends StatelessWidget {
 
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, state) {
-        final cartCubit = CartCubit.get(context);
-        final totalQuantity = cartCubit.totalQuantity;
 
         final navItems = [
           _NavItemData(
@@ -42,7 +41,7 @@ class CustomBottomBar extends StatelessWidget {
             icon: Iconsax.shopping_bag,
             label: 'Bag',
             route: 'cart',
-            badgeCount: totalQuantity,
+            badgeCount: cartCount,
           ),
           _NavItemData(
             icon: Iconsax.heart,
@@ -84,9 +83,9 @@ class CustomBottomBar extends StatelessWidget {
                   onTap(index);
                   if (navItems[index].route != null) {
                     GoRouter.of(context).goNamed(navItems[index].route!);
-                    if (navItems[index].route == 'cart') {
-                      await cartCubit.loadCart();
-                    }
+                    // if (navItems[index].route == 'cart') {
+                    //   await cartCubit.loadCart();
+                    // }
                   }
                 },
                 selectedColor: bottomNavTheme.selectedItemColor,
