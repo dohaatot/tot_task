@@ -23,7 +23,10 @@ class LoginCubit extends Cubit<LoginStates> {
   final secureStorage = FlutterSecureStorage();
   bool isPasswordVisible = true;
   var passwordController = TextEditingController();
-  var nameController = TextEditingController();
+  var userNameController = TextEditingController();
+  var phoneNumberController = TextEditingController();
+  var firstNameController = TextEditingController();
+  var lastNameController = TextEditingController();
   var emailController = TextEditingController();
 
   void changePasswordVisibility() {
@@ -31,62 +34,80 @@ class LoginCubit extends Cubit<LoginStates> {
     emit(ChangePasswordVisibility());
   }
 
-  Future<void> createNewUser(BuildContext context) async {
-    if (passwordController.text.isEmpty ||
-        nameController.text.isEmpty ||
-        emailController.text.isEmpty) {
+Future<void> createNewUser(BuildContext context) async {
+  if (passwordController.text.isEmpty ||
+      userNameController.text.isEmpty ||
+      emailController.text.isEmpty ||
+      firstNameController.text.isEmpty ||
+      lastNameController.text.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Please fill in all fields')),
+    );
+    return;
+  }
+
+  try {
+    final result = await client.value.mutate(
+      MutationOptions(
+        document: gql(requestRegistration),
+        variables: {
+          'email': emailController.text,
+          'password': passwordController.text,
+          'username': userNameController.text, 
+          'firstName': firstNameController.text,
+          'lastName': lastNameController.text,
+          'phoneNumber': phoneNumberController.text,
+        },
+      ),
+    );
+
+    if (result.hasException) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all fields')),
+        SnackBar(content: Text('Error: ${result.exception.toString()}')),
       );
       return;
     }
 
-    try {
-      final result = await client.value.mutate(
-        MutationOptions(
-          document: gql(createUserMutation),
-          variables: {
-            'email': emailController.text,
-            'password': passwordController.text,
-            'userName': nameController.text,
-          },
-        ),
+    final data = result.data?['requestRegistration']?['result'];
+
+    if (data == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No response from server.')),
       );
-
-      final createUserData = result.data?['createUser'];
-
-      if (createUserData['succeeded'] == true) {
-        CacheHelper.putString(key: 'name', value: nameController.text);
-
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(snackBarWidget(text: 'User created successfully'));
-        GoRouter.of(context).goNamed('home');
-      } else {
-        final errors = createUserData['errors'] as List<dynamic>?;
-        if (errors != null && errors.isNotEmpty) {
-          final errorMessages = errors
-              .map((e) => e['description']?.toString() ?? 'Unknown error')
-              .join('\n');
-
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(snackBarWidget(text: errorMessages));
-        } else {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(snackBarWidget(text: 'User creation failed'));
-        }
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(snackBarWidget(text: 'Exception: ${e.toString()}'));
+      return;
     }
+
+    if (data['succeeded'] == true) {
+      CacheHelper.putString(key: 'name', value: userNameController.text);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User created successfully')),
+      );
+      GoRouter.of(context).goNamed('home');
+    } else {
+      final errors = data['errors'] as List<dynamic>?;
+      if (errors != null && errors.isNotEmpty) {
+        final errorMessages = errors
+            .map((e) => e['description']?.toString() ?? 'Unknown error')
+            .join('\n');
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(errorMessages)),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('User creation failed')),
+        );
+      }
+    }
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Exception: ${e.toString()}')),
+    );
   }
+}
 
   Future<void> loginUser(BuildContext context) async {
-    if (passwordController.text.isEmpty || nameController.text.isEmpty) {
+    if (passwordController.text.isEmpty || userNameController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill in all fields')),
       );
@@ -100,7 +121,7 @@ class LoginCubit extends Cubit<LoginStates> {
       final loginRequest = LoginRequest(
         grant_type: 'password',
         scope: 'offline_access',
-        username: nameController.text,
+        username: userNameController.text,
         password: passwordController.text,
       );
 
@@ -111,7 +132,7 @@ class LoginCubit extends Cubit<LoginStates> {
           final token = tokenModel.accessToken;
 
           await secureStorage.write(key: 'access_token', value: token);
-          CacheHelper.putString(key: 'name', value: nameController.text);
+          CacheHelper.putString(key: 'name', value: userNameController.text);
 
           ScaffoldMessenger.of(
             context,
@@ -135,5 +156,4 @@ class LoginCubit extends Cubit<LoginStates> {
     await secureStorage.delete(key: 'access_token');
     GoRouter.of(context).goNamed('welcomeScreen');
   }
-
 }

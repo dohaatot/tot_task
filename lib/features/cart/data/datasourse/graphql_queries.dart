@@ -8,6 +8,19 @@ query Cart($userId: String) {
   ){
         id
         itemsCount
+        subTotal {
+            amount
+        }
+        shippingPrice {
+            amount
+        }
+        shipments {
+            id
+            deliveryAddress {
+                id
+                line1
+            }
+        }
         items {
             id
             imageUrl

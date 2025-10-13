@@ -27,7 +27,7 @@ class HomeCubit extends Cubit<HomeStates> {
     await fetchProducts(null);
     await getToken();
     await fetchUserData();
-   // emit(HomeLoaded());
+    // emit(HomeLoaded());
   }
 
   Future<String?> getToken() async {
@@ -188,10 +188,15 @@ class HomeCubit extends Cubit<HomeStates> {
       }
 
       final userId = result.data?['me']?['id'];
-      
+      final memberId = result.data?['me']?['memberId'];
 
       if (userId != null) {
         await CacheHelper.putString(key: 'userId', value: userId);
+      } else {
+        emit(HomeError('User ID is null'));
+      }
+      if (memberId != null) {
+        await CacheHelper.putString(key: 'memberId', value: memberId);
       } else {
         emit(HomeError('User ID is null'));
       }

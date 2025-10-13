@@ -38,7 +38,7 @@ void showCheckoutDialog(BuildContext context, CartCubit cubit) {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => GoRouter.of(context).pop(),
                       child: Text(
                         "Cancel",
                         style: textTheme.bodyLarge!.copyWith(
@@ -48,8 +48,8 @@ void showCheckoutDialog(BuildContext context, CartCubit cubit) {
                     ),
                     TextButton(
                       onPressed: () async {
-                        await cubit.addAdress();
-                        Navigator.of(context).pop();
+                        await cubit.addAddress();
+                        GoRouter.of(context).pop();
                         // _showSuccessDialog(context, cubit);
                       },
                       child: Text(
@@ -69,7 +69,7 @@ void showCheckoutDialog(BuildContext context, CartCubit cubit) {
   );
 }
 
-void _showSuccessDialog(BuildContext context, CartCubit cubit) {
+void showSuccessDialog(BuildContext context, CartCubit cubit) {
   final textTheme = Theme.of(context).textTheme;
 
   showDialog(

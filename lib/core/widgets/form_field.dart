@@ -45,7 +45,7 @@ class DefaultFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
+    return SizedBox(
       height: height,
       child: TextFormField(
         controller: controller,

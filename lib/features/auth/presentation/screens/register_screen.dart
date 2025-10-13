@@ -30,9 +30,9 @@ class RegisterScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      verticalSpace(0.15.sh),
+                      verticalSpace(0.09.sh),
                       Center(child: ShimmerAppTitle(fontSize: 30.sp)),
-                      verticalSpace(0.16.sh),
+                      verticalSpace(0.05.sh),
 
                       Padding(
                         padding: EdgeInsets.only(left: 0.05.sw),
@@ -65,7 +65,60 @@ class RegisterScreen extends StatelessWidget {
                           height: 0.06.sh,
                           width: 0.8.sw,
                           child: TextFormField(
-                            controller: loginCubit.nameController,
+                            controller: loginCubit.firstNameController,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Name must not be empty';
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'First Name',
+                              prefixIcon: Icon(Icons.person),
+                              prefixIconColor: AppColors.primary,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      verticalSpace(0.03.sh),
+                      Center(
+                        child: SizedBox(
+                          height: 0.06.sh,
+                          width: 0.8.sw,
+                          child: TextFormField(
+                            controller: loginCubit.lastNameController,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Name must not be empty';
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'Last Name',
+                              prefixIcon: Icon(Icons.person),
+                              prefixIconColor: AppColors.primary,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      verticalSpace(0.03.sh),
+
+                      Center(
+                        child: SizedBox(
+                          height: 0.06.sh,
+                          width: 0.8.sw,
+                          child: TextFormField(
+                            controller: loginCubit.userNameController,
                             keyboardType: TextInputType.text,
                             textInputAction: TextInputAction.next,
                             validator: (value) {
@@ -86,8 +139,34 @@ class RegisterScreen extends StatelessWidget {
                         ),
                       ),
                       verticalSpace(0.03.sh),
+                      Center(
+                        child: SizedBox(
+                          height: 0.06.sh,
+                          width: 0.8.sw,
+                          child: TextFormField(
+                            controller: loginCubit.phoneNumberController,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'phone number must not be empty';
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'Phone Number',
+                              prefixIcon: Icon(Icons.phone),
+                              prefixIconColor: AppColors.primary,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      verticalSpace(0.03.sh),
 
-                       Center(
+                      Center(
                         child: SizedBox(
                           height: 0.06.sh,
                           width: 0.8.sw,
@@ -136,8 +215,8 @@ class RegisterScreen extends StatelessWidget {
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   loginCubit.isPasswordVisible
-                                      ?  Icons.visibility_outlined
-                                      :Icons.visibility_off_outlined,
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
                                   color: AppColors.primary,
                                 ),
                                 onPressed: () {
@@ -167,7 +246,6 @@ class RegisterScreen extends StatelessWidget {
                             onPressed: () async {
                               final isValid = formKey.currentState?.validate();
                               if (isValid ?? false) {
-                
                                 await loginCubit.createNewUser(context);
                               }
                             },

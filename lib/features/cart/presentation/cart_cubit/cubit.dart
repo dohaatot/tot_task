@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
@@ -7,7 +6,7 @@ import 'package:tot_task/core/constant/constants.dart';
 import 'package:tot_task/core/helpers/cache_helper.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_mutations.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_queries.dart';
-
+import 'package:tot_task/features/order/data/datasourse/graphql_mutations.dart';
 import '../../domain/entities/cart_item.dart';
 import 'states.dart';
 
@@ -54,14 +53,19 @@ class CartCubit extends Cubit<CartState> {
 
   String? get appliedDiscountCode => _appliedDiscountCode;
 
+  double shippingFee = 0.0;
   double get totalPrice {
     if (_appliedDiscountCode != null &&
         discounts.containsKey(_appliedDiscountCode)) {
       final discount = discounts[_appliedDiscountCode]!;
-      return _baseTotal - (_baseTotal * discount);
+      return (_baseTotal - (_baseTotal * discount)) + shippingFee;
     }
-    return _baseTotal;
+    return _baseTotal + shippingFee;
   }
+
+  double get subTotal => _baseTotal;
+  bool addedaddresses = false;
+  String? shippmentAddres;
 
   void applyDiscount(String code) {
     if (discounts.containsKey(code)) {
@@ -91,15 +95,25 @@ class CartCubit extends Cubit<CartState> {
           variables: {'userId': userId},
         ),
       );
+      log(result.data.toString());
 
       final cartData = result.data?['cart'];
       final cartId = cartData?['id'];
+      addedaddresses = (cartData?['shipments']).isEmpty ? false : true;
+
+      if (addedaddresses) {
+        shippmentAddres =
+            cartData?['shipments']?[0]?["deliveryAddress"]?["line1"];
+        print(shippmentAddres);
+      }
+
       cartCount = cartData?['itemsCount'];
 
       await CacheHelper.putString(key: 'cartId', value: cartId);
       await CacheHelper.putInt(key: 'cartCount', value: cartCount);
 
       final List<dynamic> items = cartData?['items'] ?? [];
+      shippingFee = cartData?['shippingPrice']['amount'] ?? 0.0;
 
       final List<CartItem> cartItems =
           items.map((item) {
@@ -230,14 +244,19 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  Future<void> addAdress() async {
-    String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
-    final String? userId = await CacheHelper.getData(key: 'userId');
-  
+  Future<void> addAddress() async {
+    final String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
+    final String userId = await CacheHelper.getData(key: 'userId') ?? '';
+
+    if (userId.isEmpty || cartId.isEmpty) {
+      emit(CartError("Missing cart or user ID."));
+      return;
+    }
+
     try {
       final result = await client.value.mutate(
         MutationOptions(
-          document: gql(addAddressMutation),
+          document: gql(addCartShipment),
           variables: {
             'cartId': cartId,
             'userId': userId,
@@ -251,12 +270,54 @@ class CartCubit extends Cubit<CartState> {
           },
         ),
       );
-      print('ttttttttttttttttttt');
-      print(result.data);
-      print('ttttttttttttttttttt');
+
+      if (result.hasException) {
+        print('GraphQL Error: ${result.exception.toString()}');
+        emit(
+          CartError(
+            "Failed to add address: ${result.exception?.graphqlErrors.first.message ?? 'Unknown error'}",
+          ),
+        );
+        return;
+      }
+
+      final shippingPrice =
+          result.data?['addOrUpdateCartShipment']?['shippingPrice']?['amount'];
+      if (shippingPrice != null) {
+        shippingFee = shippingPrice;
+        addedaddresses = true;
+        shippmentAddres = addressController.text;
+        emit(CartUpdated());
+      } else {
+        emit(CartError("Failed to retrieve shipping price."));
+      }
     } catch (e) {
       print('Error while adding address: $e');
-      emit(CartError("Failed to clear cart"));
+      emit(CartError("Unexpected error occurred"));
+    }
+  }
+
+  Future<void> checkout() async {
+    try {
+      final cartId = await CacheHelper.getData(key: 'cartId');
+      final result = await client.value.mutate(
+        MutationOptions(
+          document: gql(createOrder),
+          variables: {'cartId': cartId},
+        ),
+      );
+      log(result.data.toString());
+      if (result.hasException) {
+        emit(CartError(result.exception.toString()));
+        return;
+      }
+      final orderId = result.data?['createOrderFromCart']?['id'];
+      if (orderId != null) {
+        await CacheHelper.putString(key: 'orderId', value: orderId);
+      }
+      emit(CartCheckedOut());
+    } catch (e) {
+      emit(CartError("Failed to checkout"));
     }
   }
 

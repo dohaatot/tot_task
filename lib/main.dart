@@ -23,7 +23,7 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => themeCubit),
-        BlocProvider(create: (_) => CartCubit()),
+        BlocProvider(create: (_) => CartCubit()..init()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(360, 690),

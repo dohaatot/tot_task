@@ -65,7 +65,7 @@ class LoginScreen extends StatelessWidget {
                           height: 0.06.sh,
                           width: 0.8.sw,
                           child: TextFormField(
-                            controller: loginCubit.nameController,
+                            controller: loginCubit.userNameController,
                             keyboardType: TextInputType.text,
                             textInputAction: TextInputAction.next,
                             validator: (value) {
@@ -109,8 +109,8 @@ class LoginScreen extends StatelessWidget {
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   loginCubit.isPasswordVisible
-                                      ?  Icons.visibility_outlined
-                                      :Icons.visibility_off_outlined,
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
                                   color: AppColors.primary,
                                 ),
                                 onPressed: () {
@@ -140,7 +140,6 @@ class LoginScreen extends StatelessWidget {
                             onPressed: () async {
                               final isValid = formKey.currentState?.validate();
                               if (isValid ?? false) {
-                
                                 await loginCubit.loginUser(context);
                               }
                             },

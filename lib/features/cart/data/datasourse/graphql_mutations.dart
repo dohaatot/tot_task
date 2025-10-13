@@ -71,27 +71,53 @@ mutation ChangeCartItemQuantity($quantity: Int!, $lineItemId: String!, $cartId: 
 
 ''';
 
-final addAddressMutation = r'''
-mutation AddOrUpdateCartAddress ($cartId: String!, $userId: String!, $city: String!, $countryName: String!, $line1: String!, $firstName: String!, $lastName: String!, $email: String!, $phone: String!) {
-    addOrUpdateCartAddress(
+final addCartShipment = r'''
+mutation AddOrUpdateCartShipment($userId: String!, $cartId: String!, $city: OptionalString, $countryName: OptionalString, $line1: OptionalString, $firstName: OptionalString, $lastName: OptionalString, $email: OptionalString, $phone: OptionalString) {
+    addOrUpdateCartShipment(
         command: {
-            address: {
-              city: $city
-              countryName: $countryName
-              line1: $line1
-              firstName: $firstName
-              lastName: $lastName
-              email: $email
-              phone: $phone
-            }
             storeId: "alkhbaz"
             userId: $userId
             cartId: $cartId
+            shipment: {
+                deliveryAddress: {
+                    city: $city
+                    countryName: $countryName
+                    line1: $line1
+                    firstName: $firstName
+                    lastName: $lastName
+                    email: $email
+                    phone: $phone
+                    countryCode: "EGY"
+                    postalCode: "12511"
+                    regionId: "701"
+                    regionName: "اكتوبر"
+                    outerId: "7015"
+                }
+                shipmentMethodCode: "ZoneRate"
+            }
         }
     ) {
         id
         name
+        itemsCount
+        itemsQuantity
+        isValid
+        warnings {
+            errorCode
+            errorMessage
+        }
+        total {
+            amount
+        }
+        subTotal {
+            amount
+        }
+        shippingPrice {
+            amount
+        }
+        shipments {
+            id
+        }
     }
 }
-
 ''';

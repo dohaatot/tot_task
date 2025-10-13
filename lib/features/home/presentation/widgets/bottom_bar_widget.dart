@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tot_task/core/constant/constants.dart';
-import '../../../../core/theme/app_colors.dart';
+
 import '../../../../core/helpers/spacing_helper.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../cart/presentation/cart_cubit/cubit.dart';
 import '../../../cart/presentation/cart_cubit/states.dart';
 
@@ -26,44 +27,31 @@ class CustomBottomBar extends StatelessWidget {
 
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, state) {
-
         final navItems = [
-          _NavItemData(
-            icon: Iconsax.home,
-            label: 'Home',
-            route: 'home',
-          ),
-          _NavItemData(
-            icon: Iconsax.discover,
-            label: 'Search',
-          ),
+          _NavItemData(icon: Iconsax.home, label: 'Home', route: 'home'),
+          _NavItemData(icon: Iconsax.document_text, label: 'Orders', route: 'orders'),
           _NavItemData(
             icon: Iconsax.shopping_bag,
             label: 'Bag',
             route: 'cart',
             badgeCount: cartCount,
           ),
-          _NavItemData(
-            icon: Iconsax.heart,
-            label: 'Favorites',
-          ),
-          _NavItemData(
-            icon: Iconsax.profile_circle,
-            label: 'Profile',
-          ),
+          _NavItemData(icon: Iconsax.heart, label: 'Favorites'),
+          _NavItemData(icon: Iconsax.profile_circle, label: 'Profile'),
         ];
 
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
           decoration: BoxDecoration(
-            color: bottomNavTheme.backgroundColor ??
-                theme.scaffoldBackgroundColor,
+            color:
+                bottomNavTheme.backgroundColor ?? theme.scaffoldBackgroundColor,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
             boxShadow: [
               BoxShadow(
-                color: theme.brightness == Brightness.dark
-                    ? Colors.black.withOpacity(0.6)
-                    : AppColors.lightGrey,
+                color:
+                    theme.brightness == Brightness.dark
+                        ? Colors.black.withOpacity(0.6)
+                        : AppColors.lightGrey,
                 spreadRadius: 2,
                 blurRadius: 10,
                 offset: const Offset(0, -3),
@@ -74,7 +62,7 @@ class CustomBottomBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(
               navItems.length,
-                  (i) => _buildNavItem(
+              (i) => _buildNavItem(
                 context: context,
                 data: navItems[i],
                 index: i,
@@ -110,7 +98,8 @@ class CustomBottomBar extends StatelessWidget {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final effectiveSelectedColor = selectedColor ?? AppColors.primary;
-    final effectiveUnselectedColor = unselectedColor ??
+    final effectiveUnselectedColor =
+        unselectedColor ??
         (theme.brightness == Brightness.dark ? Colors.grey[400] : Colors.black);
 
     return GestureDetector(
@@ -119,15 +108,17 @@ class CustomBottomBar extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Container(
-            padding: isSelected
-                ? EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h)
-                : EdgeInsets.all(10.w),
-            decoration: isSelected
-                ? BoxDecoration(
-              color: effectiveSelectedColor,
-              borderRadius: BorderRadius.circular(30),
-            )
-                : null,
+            padding:
+                isSelected
+                    ? EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h)
+                    : EdgeInsets.all(10.w),
+            decoration:
+                isSelected
+                    ? BoxDecoration(
+                      color: effectiveSelectedColor,
+                      borderRadius: BorderRadius.circular(30),
+                    )
+                    : null,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -138,10 +129,7 @@ class CustomBottomBar extends StatelessWidget {
                 ),
                 if (isSelected) ...[
                   horizontalSpace(6.w),
-                  Text(
-                    data.label,
-                    style: textTheme.labelSmall,
-                  ),
+                  Text(data.label, style: textTheme.labelSmall),
                 ],
               ],
             ),
@@ -157,7 +145,8 @@ class CustomBottomBar extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Text(
-                  data.badgeCount > 99 ? '99+' : '${data.badgeCount}',style: (TextStyle(color: Colors.white)),
+                  data.badgeCount > 99 ? '99+' : '${data.badgeCount}',
+                  style: (TextStyle(color: Colors.white)),
                 ),
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:tot_task/features/auth/presentation/screens/login_screen.dart';
 import 'package:tot_task/features/auth/presentation/screens/register_screen.dart';
 import 'package:tot_task/features/auth/presentation/screens/splash_screen.dart';
 import 'package:tot_task/features/auth/presentation/screens/welcome_screen.dart';
+import 'package:tot_task/features/order/presentation/screens/orders_screen.dart';
 
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -41,5 +42,10 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.cart,
       builder: (context, state) => const CartScreen(),
     ),
+
+    GoRoute(
+      path: '/orders',
+      name: RouteNames.orders,
+      builder: (context, state) => const OrdersScreen(),)
   ],
 );
