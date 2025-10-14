@@ -37,7 +37,7 @@ class CustomBottomBar extends StatelessWidget {
             badgeCount: cartCount,
           ),
           _NavItemData(icon: Iconsax.heart, label: 'Favorites'),
-          _NavItemData(icon: Iconsax.profile_circle, label: 'Profile'),
+          _NavItemData(icon: Iconsax.profile_circle, label: 'Profile', route: 'profile'),
         ];
 
         return Container(
@@ -56,6 +56,7 @@ class CustomBottomBar extends StatelessWidget {
                 blurRadius: 10,
                 offset: const Offset(0, -3),
               ),
+              
             ],
           ),
           child: Row(

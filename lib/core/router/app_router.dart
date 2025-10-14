@@ -3,8 +3,9 @@ import 'package:tot_task/features/auth/presentation/screens/login_screen.dart';
 import 'package:tot_task/features/auth/presentation/screens/register_screen.dart';
 import 'package:tot_task/features/auth/presentation/screens/splash_screen.dart';
 import 'package:tot_task/features/auth/presentation/screens/welcome_screen.dart';
+import 'package:tot_task/features/cart/presentation/screens/payment.dart';
+import 'package:tot_task/features/home/presentation/screens/profile_screen.dart';
 import 'package:tot_task/features/order/presentation/screens/orders_screen.dart';
-
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import 'route_names.dart';
@@ -46,6 +47,17 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/orders',
       name: RouteNames.orders,
-      builder: (context, state) => const OrdersScreen(),)
+      builder: (context, state) => const OrdersScreen(),
+    ),
+    GoRoute(
+      path: '/profile',
+      name: RouteNames.profile,
+      builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/payment',
+      name: RouteNames.payment,
+      builder: (context, state) => const OnlinePaymentScreen(sessionId: '',),
+    ),
   ],
 );

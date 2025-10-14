@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tot_task/core/theme/app_colors.dart';
 import '../../../../core/widgets/arrow_widget.dart';
 import '../cart_cubit/cubit.dart';
 import '../cart_cubit/states.dart';
@@ -24,7 +25,7 @@ class CartScreen extends StatelessWidget {
           listener: (context, state) {},
           builder: (context, state) {
             if (state is CartLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary,));
             }
 
             if (state is CartError) {

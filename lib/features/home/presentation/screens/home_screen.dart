@@ -27,7 +27,7 @@ class HomeScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => HomeCubit()..init()),
-        BlocProvider(create: (_) => CartCubit()..loadCart()),
+        BlocProvider(create: (_) => CartCubit()..init()),
         BlocProvider(create: (_) => BottomNavCubit()),
       ],
       child: const _HomeScreenView(),

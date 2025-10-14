@@ -5,7 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:tot_task/core/constant/constants.dart';
 import 'package:tot_task/core/helpers/cache_helper.dart';
-import 'package:tot_task/features/auth/data/datasources/graphql_queries.dart';
 import 'package:tot_task/features/home/data/datasources/graphql_queries.dart';
 import 'package:tot_task/features/home/presentation/cubit/home_cubit/states.dart';
 
@@ -176,7 +175,10 @@ class HomeCubit extends Cubit<HomeStates> {
     }
   }
 
+  final userData = {};
+  final addresses = [];
   Future<void> fetchUserData() async {
+    emit(HomeLoading());
     try {
       final result = await client.value.query(
         QueryOptions(document: gql(getMe)),
@@ -190,6 +192,10 @@ class HomeCubit extends Cubit<HomeStates> {
       final userId = result.data?['me']?['id'];
       final memberId = result.data?['me']?['memberId'];
 
+      userData.addAll(result.data?['me']);
+      // addresses.addAll(result.data?['me']?['contact']?['addresses']);
+      // print(addresses);
+
       if (userId != null) {
         await CacheHelper.putString(key: 'userId', value: userId);
       } else {
@@ -200,6 +206,8 @@ class HomeCubit extends Cubit<HomeStates> {
       } else {
         emit(HomeError('User ID is null'));
       }
+
+      emit(HomeLoaded());
     } catch (e) {
       emit(HomeError(e.toString()));
     }

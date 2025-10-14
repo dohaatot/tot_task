@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:tot_task/core/constant/constants.dart';
 import 'package:tot_task/core/helpers/cache_helper.dart';
@@ -83,10 +84,20 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> init() async => loadCart();
-  Future<void> loadCart() async {
+  
+  final secureStorage = FlutterSecureStorage();
+
+  Future<String?> getToken() async {
+    token = await secureStorage.read(key: 'access_token');
+    log(token.toString());
+    return token;
+  }Future<void> loadCart() async {
     emit(CartLoading());
     cartItemsList.clear();
     final userId = await CacheHelper.getData(key: 'userId');
+    if(token == null){
+      await getToken();
+    }
 
     try {
       final result = await client.value.query(
@@ -104,10 +115,10 @@ class CartCubit extends Cubit<CartState> {
       if (addedaddresses) {
         shippmentAddres =
             cartData?['shipments']?[0]?["deliveryAddress"]?["line1"];
-        print(shippmentAddres);
       }
 
       cartCount = cartData?['itemsCount'];
+      print(cartCount);
 
       await CacheHelper.putString(key: 'cartId', value: cartId);
       await CacheHelper.putInt(key: 'cartCount', value: cartCount);

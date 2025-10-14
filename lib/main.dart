@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:tot_task/core/graphql/graphql_client.dart';
 import 'package:tot_task/core/helpers/cache_helper.dart';
-
 import 'core/di/service_locator.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
@@ -23,7 +22,7 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => themeCubit),
-        BlocProvider(create: (_) => CartCubit()..init()),
+        BlocProvider(create: (_) => CartCubit()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(360, 690),
