@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
@@ -14,11 +13,14 @@ class HomeCubit extends Cubit<HomeStates> {
   static HomeCubit get(context) => BlocProvider.of(context);
 
   final secureStorage = FlutterSecureStorage();
+
   List categories = [];
+  List products = [];
   String newCategoriesEndCursor = '';
   String newProductsEndCursor = '';
 
-  List products = [];
+  final Map<dynamic, dynamic> userData = {};
+  final List<dynamic> addresses = [];
 
   void init() async {
     emit(HomeLoading());
@@ -26,7 +28,6 @@ class HomeCubit extends Cubit<HomeStates> {
     await fetchProducts(null);
     await getToken();
     await fetchUserData();
-    // emit(HomeLoaded());
   }
 
   Future<String?> getToken() async {
@@ -34,46 +35,6 @@ class HomeCubit extends Cubit<HomeStates> {
     log(token.toString());
     return token;
   }
-
-  // Future<void> getAllCategories() async {
-  //   emit(HomeLoading());
-
-  //   final result = await getCategories();
-
-  //   result.when(
-  //     success: (data) {
-  //       categories = data;
-  //       emit(HomeCategoriesLoaded(data));
-  //     },
-  //     failure: (error) {
-  //       if (error is NoInternetConnection) {
-  //         emit(NetworkError());
-  //       } else {
-  //         emit(HomeError(error.toString()));
-  //       }
-  //     },
-  //   );
-  // }
-
-  // Future<void> getAllProducts() async {
-  //   emit(HomeLoading());
-
-  //   final result = await getProducts();
-
-  //   result.when(
-  //     success: (data) {
-  //       products = data;
-  //       emit(HomeProductsLoaded(data));
-  //     },
-  //     failure: (error) {
-  //       if (error is NoInternetConnection) {
-  //         emit(NetworkError());
-  //       } else {
-  //         emit(HomeError(error.toString()));
-  //       }
-  //     },
-  //   );
-  // }
 
   Future<void> fetchProducts(String? sort) async {
     emit(CategoriesLoading());
@@ -92,8 +53,7 @@ class HomeCubit extends Cubit<HomeStates> {
 
       products = result.data?['products']?['items'] ?? [];
       newProductsEndCursor =
-          result.data?['products']?['pageInfo']?['endCursor'];
-
+      result.data?['products']?['pageInfo']?['endCursor'];
       emit(HomeProductsLoaded(products));
     } catch (e) {
       emit(HomeError(e.toString()));
@@ -116,8 +76,7 @@ class HomeCubit extends Cubit<HomeStates> {
 
       products.addAll(result.data?['products']?['items']);
       newProductsEndCursor =
-          result.data?['products']?['pageInfo']?['endCursor'];
-
+      result.data?['products']?['pageInfo']?['endCursor'];
       emit(HomeProductsLoaded(products));
     } catch (e) {
       emit(HomeError(e.toString()));
@@ -126,8 +85,6 @@ class HomeCubit extends Cubit<HomeStates> {
 
   Future<void> fetchCategories(String? sort) async {
     categories.clear();
-    // emit(CategoriesLoading());
-
     try {
       final result = await client.value.query(
         QueryOptions(
@@ -143,8 +100,7 @@ class HomeCubit extends Cubit<HomeStates> {
 
       categories = result.data?['categories']?['items'] ?? [];
       newCategoriesEndCursor =
-          result.data?['categories']?['pageInfo']?['endCursor'];
-
+      result.data?['categories']?['pageInfo']?['endCursor'];
       emit(HomeCategoriesLoaded(categories));
     } catch (e) {
       emit(HomeError(e.toString()));
@@ -167,16 +123,13 @@ class HomeCubit extends Cubit<HomeStates> {
 
       categories.addAll(result.data?['categories']?['items']);
       newCategoriesEndCursor =
-          result.data?['categories']?['pageInfo']?['endCursor'];
-
+      result.data?['categories']?['pageInfo']?['endCursor'];
       emit(HomeCategoriesLoaded(categories));
     } catch (e) {
       emit(HomeError(e.toString()));
     }
   }
 
-  final userData = {};
-  final addresses = [];
   Future<void> fetchUserData() async {
     emit(HomeLoading());
     try {
@@ -193,23 +146,34 @@ class HomeCubit extends Cubit<HomeStates> {
       final memberId = result.data?['me']?['memberId'];
 
       userData.addAll(result.data?['me']);
-      // addresses.addAll(result.data?['me']?['contact']?['addresses']);
-      // print(addresses);
+      addresses.addAll(result.data?['me']?['contact']?['addresses']?['items']);
+
+      if(addresses.isNotEmpty){
+        await CacheHelper.putString(key: 'defaultAddress', value:addresses[0]['line1']);
+      }
 
       if (userId != null) {
         await CacheHelper.putString(key: 'userId', value: userId);
       } else {
         emit(HomeError('User ID is null'));
       }
+
       if (memberId != null) {
         await CacheHelper.putString(key: 'memberId', value: memberId);
       } else {
-        emit(HomeError('User ID is null'));
+        emit(HomeError('Member ID is null'));
       }
 
       emit(HomeLoaded());
     } catch (e) {
       emit(HomeError(e.toString()));
     }
+  }
+
+  Future<void> setDefaultAddress(int index) async{
+    final selected = addresses.removeAt(index);
+    addresses.insert(0, selected);
+    await CacheHelper.putString(key: 'defaultAddress', value:addresses[0]['line1']);
+    emit(HomeLoaded());
   }
 }

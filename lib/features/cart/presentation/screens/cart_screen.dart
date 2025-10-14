@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tot_task/core/helpers/spacing_helper.dart';
 import 'package:tot_task/core/theme/app_colors.dart';
 import '../../../../core/widgets/arrow_widget.dart';
 import '../cart_cubit/cubit.dart';
@@ -25,7 +26,9 @@ class CartScreen extends StatelessWidget {
           listener: (context, state) {},
           builder: (context, state) {
             if (state is CartLoading) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary,));
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
             }
 
             if (state is CartError) {
@@ -46,13 +49,13 @@ class CartScreen extends StatelessWidget {
                   Expanded(
                     child: ListView.separated(
                       itemCount: cartItems.length,
-                      separatorBuilder: (_, __) => SizedBox(height: 12.h),
+                      separatorBuilder: (_, __) => verticalSpace(12.h),
                       itemBuilder: (_, index) {
                         return CartItemRow(item: cartItems[index]);
                       },
                     ),
                   ),
-                  SizedBox(height: 20.h),
+                  verticalSpace(10.h),
                   CartSummary(cartItems: cartItems),
                 ],
               ),

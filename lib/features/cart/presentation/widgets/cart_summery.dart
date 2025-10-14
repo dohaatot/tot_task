@@ -32,6 +32,9 @@ class CartSummary extends StatelessWidget {
       ),
       child: Column(
         children: [
+          Align(
+            alignment: AlignmentDirectional.topEnd,
+              child: TextButton(onPressed: (){},child: Text('Edit Address',style: textTheme.bodyMedium!.copyWith(color: AppColors.primary),)),),
           CouponField(formKey: _formKey, cubit: cubit),
           verticalSpace(12.h),
           cubit.addedaddresses

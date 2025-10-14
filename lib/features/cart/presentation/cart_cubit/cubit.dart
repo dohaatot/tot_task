@@ -106,19 +106,21 @@ class CartCubit extends Cubit<CartState> {
           variables: {'userId': userId},
         ),
       );
-      log(result.data.toString());
-
       final cartData = result.data?['cart'];
       final cartId = cartData?['id'];
       addedaddresses = (cartData?['shipments']).isEmpty ? false : true;
 
+      print(addedaddresses);
       if (addedaddresses) {
         shippmentAddres =
             cartData?['shipments']?[0]?["deliveryAddress"]?["line1"];
+      }else{
+        final defaultAddress = await CacheHelper.getData(key: 'defaultAddress');
+        shippmentAddres = defaultAddress;
+        addedaddresses = true;
       }
 
       cartCount = cartData?['itemsCount'];
-      print(cartCount);
 
       await CacheHelper.putString(key: 'cartId', value: cartId);
       await CacheHelper.putInt(key: 'cartCount', value: cartCount);
@@ -209,7 +211,9 @@ class CartCubit extends Cubit<CartState> {
       );
       cartCount = result.data?['addItem']['itemsCount'];
       await CacheHelper.putInt(key: 'cartCount', value: cartCount);
-    } catch (e) {}
+    } catch (e) {
+      emit(CartError("Failed to delete item"));
+    }
 
     try {
       emit(CartUpdated());
@@ -283,7 +287,6 @@ class CartCubit extends Cubit<CartState> {
       );
 
       if (result.hasException) {
-        print('GraphQL Error: ${result.exception.toString()}');
         emit(
           CartError(
             "Failed to add address: ${result.exception?.graphqlErrors.first.message ?? 'Unknown error'}",
@@ -303,7 +306,6 @@ class CartCubit extends Cubit<CartState> {
         emit(CartError("Failed to retrieve shipping price."));
       }
     } catch (e) {
-      print('Error while adding address: $e');
       emit(CartError("Unexpected error occurred"));
     }
   }
@@ -335,7 +337,6 @@ class CartCubit extends Cubit<CartState> {
   Future<void> clearCart() async {
     _cartItems.clear();
     try {
-      // await clearCartUseCase();
       emit(CartUpdated());
     } catch (e) {
       emit(CartError("Failed to clear cart"));
