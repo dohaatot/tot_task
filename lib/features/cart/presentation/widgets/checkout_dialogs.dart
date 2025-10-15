@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tot_task/features/cart/presentation/widgets/add_address.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../cart_cubit/cubit.dart';
 import 'cart_summery.dart';
@@ -31,7 +30,7 @@ void showCheckoutDialog(BuildContext context, CartCubit cubit) {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: AddAddress(cartCubit: cartCubit),
+                    child: AddCartAddress(cartCubit: cartCubit),
                   ),
                 ),
                 Row(

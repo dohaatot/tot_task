@@ -4,9 +4,9 @@ import 'package:tot_task/core/helpers/spacing_helper.dart';
 import 'package:tot_task/core/widgets/form_field.dart';
 import 'package:tot_task/features/cart/presentation/cart_cubit/cubit.dart';
 
-class AddAddress extends StatelessWidget {
+class AddCartAddress extends StatelessWidget {
   final CartCubit cartCubit;
-  const AddAddress({required this.cartCubit, super.key});
+  const AddCartAddress({required this.cartCubit, super.key});
 
   @override
   Widget build(BuildContext context) {

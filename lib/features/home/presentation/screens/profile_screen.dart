@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tot_task/core/helpers/spacing_helper.dart';
 import 'package:tot_task/core/theme/app_colors.dart';
+import 'package:tot_task/core/widgets/address_tilt.dart';
 import 'package:tot_task/core/widgets/arrow_widget.dart';
 import 'package:tot_task/features/home/presentation/cubit/home_cubit/cubit.dart';
 import 'package:tot_task/features/home/presentation/cubit/home_cubit/states.dart';
+import 'package:tot_task/features/home/presentation/widgets/add_address_dialogs.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -14,29 +16,24 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Profile"), leading: const BackArrow()),
-      body: BlocProvider(
-        create: (_) => HomeCubit()..fetchUserData(),
-        child: BlocBuilder<HomeCubit, HomeStates>(
-          builder: (context, state) {
-            final cubit = context.read<HomeCubit>();
+      body: BlocConsumer<HomeCubit, HomeStates>(
+        listener: (context, state) {},
+        builder: (context, state) {
+          final cubit = context.read<HomeCubit>();
 
-            if (state is HomeLoading) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              );
-            }
+          if (state is ProfileLoading) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          }
 
-            if (state is HomeError) {
-              return Center(child: Text("Error: ${state.message}"));
-            }
+          if (state is ProfileError) {
+            return Center(child: Text("Error: ${state.message}"));
+          }
 
-            final userData = cubit.userData;
-            final addresses = cubit.addresses;
-
-            if (userData.isEmpty) {
-              return const Center(child: Text("No user data"));
-            }
-
+          if (state is ProfileLoaded) {
+            final userData = state.userData;
+            final addresses = state.addresses;
             return Padding(
               padding: EdgeInsets.all(20.w),
               child: SingleChildScrollView(
@@ -44,36 +41,59 @@ class ProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _UserHeader(userData: userData),
-                    Text(
-                      'Addresses',
-                      style: Theme.of(context).textTheme.titleLarge,
+                    verticalSpace(20.h),
+                    Row(
+                      children: [
+                        Text(
+                          'Addresses',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const Spacer(),
+                        Text(
+                          'Tap to set default',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                     verticalSpace(10.h),
-                    if (addresses.isEmpty)
-                      const Text('No addresses found.')
-                    else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: addresses.length,
-                        separatorBuilder: (_, __) =>
-                            Divider(color: AppColors.lightGrey),
-                        itemBuilder: (context, index) {
-                          final address = addresses[index];
-                          final isDefault = index == 0;
-                          return _AddressTile(
-                            address: address,
-                            isDefault: isDefault,
-                            onTap: () => cubit.setDefaultAddress(index),
+
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: addresses.length + 1,
+                      separatorBuilder:
+                          (_, __) => Divider(color: AppColors.lightGrey),
+                      itemBuilder: (context, index) {
+                        if (index == addresses.length) {
+                          return _AddAddressTile(
+                            onTap: () => showAddAddressDialog(context),
                           );
-                        },
-                      ),
+                        }
+
+                        final address = addresses[index];
+                        final isDefault = index == 0;
+
+                        return AddressTile(
+                          address: address,
+                          isDefault: isDefault,
+                          onTap: () => cubit.setDefaultAddress(index),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
             );
-          },
-        ),
+          }
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            cubit.fetchUserData();
+          });
+
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
+        },
       ),
     );
   }
@@ -97,10 +117,9 @@ class _UserHeader extends StatelessWidget {
           verticalSpace(15.h),
           Text(
             userData['userName'] ?? 'No Name',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium!
-                .copyWith(fontSize: 20.sp),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium!.copyWith(fontSize: 20.sp),
           ),
           verticalSpace(3.h),
           Text(
@@ -114,63 +133,39 @@ class _UserHeader extends StatelessWidget {
   }
 }
 
-class _AddressTile extends StatelessWidget {
-  final Map<String, dynamic> address;
-  final bool isDefault;
+class _AddAddressTile extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _AddressTile({
-    required this.address,
-    required this.isDefault,
-    required this.onTap,
-  });
+  const _AddAddressTile({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(10.w),
-        decoration: BoxDecoration(
-          color: isDefault
-              ? AppColors.primary.withOpacity(0.1)
-              : AppColors.white,
-          border: Border.all(
-            color: isDefault
-                ? AppColors.primary
-                : AppColors.lightGrey,
+    return Center(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(vertical: 15.h),
+          margin: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.lightGrey),
+            borderRadius: BorderRadius.circular(10.r),
           ),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.location_on_outlined,
-              color: isDefault ? AppColors.primary : Colors.grey,
-            ),
-            horizontalSpace(10.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    address['line1'] ?? 'Unknown address',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight:
-                      isDefault ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                  Text(
-                    '${address['city'] ?? ''}, ${address['countryName'] ?? ''}',
-                    style: TextStyle(color: Colors.grey.shade700),
-                  ),
-                ],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_location_alt_outlined, color: AppColors.primary),
+              horizontalSpace(8.w),
+              Text(
+                "Add Address",
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            if (isDefault)
-              const Icon(Icons.push_pin, color: AppColors.primary),
-          ],
+            ],
+          ),
         ),
       ),
     );

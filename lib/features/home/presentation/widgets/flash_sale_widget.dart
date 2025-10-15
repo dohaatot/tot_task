@@ -26,7 +26,6 @@ class FlashSaleSection extends StatelessWidget {
 
         if (cubit.products.isNotEmpty) {
           final products = cubit.products;
-          print(products);
           return _buildGrid(
             itemCount: products.length,
             itemBuilder: (context, index) {

@@ -1,4 +1,3 @@
-
 final String fetchOrdersQuery = r'''
 query Orders($userId: String) {
     orders(userId: $userId) {
@@ -29,6 +28,13 @@ query Orders($userId: String) {
             addresses {
                 id
                 line1
+            } 
+            dynamicProperties {
+                name
+                value
+                dictionaryItem {
+                    name
+                }
             }
         }
     }

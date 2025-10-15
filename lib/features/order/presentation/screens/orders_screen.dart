@@ -34,6 +34,20 @@ class OrdersScreen extends StatelessWidget {
                 itemCount: state.orders.length,
                 itemBuilder: (context, index) {
                   final order = state.orders[index];
+                  final dynamicProperties =
+                      order['dynamicProperties'] as List<dynamic>;
+
+                  final sourceProperty = dynamicProperties.firstWhere(
+                    (prop) => prop['name'] == 'orderSource',
+                    orElse: () => null,
+                  );
+
+                  final sourceName =
+                      sourceProperty != null &&
+                              sourceProperty['dictionaryItem'] != null
+                          ? sourceProperty['dictionaryItem']['name'] ??
+                              'Unknown'
+                          : 'Unknown';
 
                   final orderNumber = order['number'] ?? 'N/A';
                   final status = order['status'] ?? 'Unknown';
@@ -97,6 +111,11 @@ class OrdersScreen extends StatelessWidget {
                         DetailesWidget(
                           icon: Icons.date_range_outlined,
                           value: createdDate,
+                        ),
+                        verticalSpace(5.h),
+                        DetailesWidget(
+                          icon: Icons.source_outlined,
+                          value: sourceName!,
                         ),
                         verticalSpace(5.h),
                         DetailesWidget(

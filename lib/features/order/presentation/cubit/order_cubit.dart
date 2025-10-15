@@ -13,7 +13,6 @@ class OrderCubit extends Cubit<OrderState> {
   static OrderCubit get(context) => BlocProvider.of(context);
 
   Future<void> fetchOrders() async {
-    print('dddddddddddd');
     final userId = await CacheHelper.getData(key: 'userId');
     final result = await client.value.query(
       QueryOptions(
@@ -21,8 +20,8 @@ class OrderCubit extends Cubit<OrderState> {
         variables: {'userId': userId},
       ),
     );
+  
 
-    print('aaaaaaaaaaa');
     log(result.data.toString());
     emit(OrderLoaded(result.data?['orders']?['items']));
   }

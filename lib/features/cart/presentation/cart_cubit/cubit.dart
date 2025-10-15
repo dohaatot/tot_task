@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -8,6 +9,7 @@ import 'package:tot_task/core/helpers/cache_helper.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_mutations.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_queries.dart';
 import 'package:tot_task/features/order/data/datasourse/graphql_mutations.dart';
+
 import '../../domain/entities/cart_item.dart';
 import 'states.dart';
 
@@ -66,7 +68,6 @@ class CartCubit extends Cubit<CartState> {
 
   double get subTotal => _baseTotal;
   bool addedaddresses = false;
-  String? shippmentAddres;
 
   void applyDiscount(String code) {
     if (discounts.containsKey(code)) {
@@ -84,20 +85,20 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> init() async => loadCart();
-  
+
   final secureStorage = FlutterSecureStorage();
 
   Future<String?> getToken() async {
     token = await secureStorage.read(key: 'access_token');
     log(token.toString());
     return token;
-  }Future<void> loadCart() async {
+  }
+
+  Future<void> loadCart() async {
     emit(CartLoading());
     cartItemsList.clear();
     final userId = await CacheHelper.getData(key: 'userId');
-    if(token == null){
-      await getToken();
-    }
+    if (token == null) await getToken();
 
     try {
       final result = await client.value.query(
@@ -110,11 +111,10 @@ class CartCubit extends Cubit<CartState> {
       final cartId = cartData?['id'];
       addedaddresses = (cartData?['shipments']).isEmpty ? false : true;
 
-      print(addedaddresses);
       if (addedaddresses) {
         shippmentAddres =
             cartData?['shipments']?[0]?["deliveryAddress"]?["line1"];
-      }else{
+      } else {
         final defaultAddress = await CacheHelper.getData(key: 'defaultAddress');
         shippmentAddres = defaultAddress;
         addedaddresses = true;
@@ -262,10 +262,28 @@ class CartCubit extends Cubit<CartState> {
   Future<void> addAddress() async {
     final String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
     final String userId = await CacheHelper.getData(key: 'userId') ?? '';
+    final String firstName = await CacheHelper.getData(key: 'firstName') ?? '';
+    final String lastName = await CacheHelper.getData(key: 'lastName') ?? '';
+    final String email = await CacheHelper.getData(key: 'email') ?? '';
+    final String phone = await CacheHelper.getData(key: 'phone') ?? '';
+    String? city;
+    String? country;
+    String? address;
 
     if (userId.isEmpty || cartId.isEmpty) {
       emit(CartError("Missing cart or user ID."));
       return;
+    }
+    if (addressController.text.isEmpty &&
+        cityController.text.isEmpty &&
+        countryController.text.isEmpty) {
+      city = await CacheHelper.getData(key: 'defaultCity');
+      country = await CacheHelper.getData(key: 'defaultCountry');
+      address = await CacheHelper.getData(key: 'defaultAddress');
+    } else {
+      city = cityController.text;
+      country = countryController.text;
+      address = addressController.text;
     }
 
     try {
@@ -275,16 +293,82 @@ class CartCubit extends Cubit<CartState> {
           variables: {
             'cartId': cartId,
             'userId': userId,
-            'city': cityController.text,
-            'countryName': countryController.text,
-            'line1': addressController.text,
-            'firstName': firstNameController.text,
-            'lastName': lastNameController.text,
-            'email': emailController.text,
-            'phone': phoneController.text,
+            'city': city,
+            'countryName': country,
+            'line1': address,
+            'firstName': firstName,
+            'lastName': lastName,
+            'email': email,
+            'phone': phone,
           },
         ),
       );
+      log(result.data.toString());
+
+      if (result.hasException) {
+        emit(
+          CartError(
+            "Failed to add address: ${result.exception?.graphqlErrors.first.message ?? 'Unknown error'}",
+          ),
+        );
+        return;
+      }
+
+      final shippingPrice =
+          result.data?['addOrUpdateCartShipment']?['shippingPrice']?['amount'];
+      if (shippingPrice != null) {
+        shippingFee = shippingPrice;
+        addedaddresses = true;
+        shippmentAddres = addressController.text;
+        final shippmentId =
+            result.data?['addOrUpdateCartShipment']?['shipments']?[0]['id'];
+        await CacheHelper.putString(key: 'shippmentId', value: shippmentId);
+        emit(CartUpdated());
+      } else {
+        emit(CartError("Failed to retrieve shipping price."));
+      }
+    } catch (e) {
+      emit(CartError("Unexpected error occurred"));
+    }
+  }
+
+  Future<void> updateAddress() async {
+    final String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
+    final String userId = await CacheHelper.getData(key: 'userId') ?? '';
+    final String shippmentId =
+        await CacheHelper.getData(key: 'shippmentId') ?? '';
+    final String firstName = await CacheHelper.getData(key: 'firstName') ?? '';
+    final String lastName = await CacheHelper.getData(key: 'lastName') ?? '';
+    final String email = await CacheHelper.getData(key: 'email') ?? '';
+    final String phone = await CacheHelper.getData(key: 'phone') ?? '';
+    String? city = await CacheHelper.getData(key: 'defaultCity');
+    String? country = await CacheHelper.getData(key: 'defaultCountry');
+    String? address = await CacheHelper.getData(key: 'defaultAddress');
+
+    if (userId.isEmpty || cartId.isEmpty) {
+      emit(CartError("Missing cart or user ID."));
+      return;
+    }
+
+    try {
+      final result = await client.value.mutate(
+        MutationOptions(
+          document: gql(updateCartShipment),
+          variables: {
+            'id': shippmentId,
+            'cartId': cartId,
+            'userId': userId,
+            'city': city,
+            'countryName': country,
+            'line1': address,
+            'firstName': firstName,
+            'lastName': lastName,
+            'email': email,
+            'phone': phone,
+          },
+        ),
+      );
+      log(result.data.toString());
 
       if (result.hasException) {
         emit(
@@ -310,16 +394,27 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
+  Future<void> updateOrderProperties(String orderId) async {
+    final result = await client.value.mutate(
+      MutationOptions(
+        document: gql(updateOrderDynamicProperties),
+        variables: {'orderId': orderId},
+      ),
+    );
+    print(result.data.toString());
+  }
+
   Future<void> checkout() async {
     try {
       final cartId = await CacheHelper.getData(key: 'cartId');
+
+      (addedaddresses) ? await addAddress() : null;
       final result = await client.value.mutate(
         MutationOptions(
           document: gql(createOrder),
           variables: {'cartId': cartId},
         ),
       );
-      log(result.data.toString());
       if (result.hasException) {
         emit(CartError(result.exception.toString()));
         return;
@@ -327,6 +422,7 @@ class CartCubit extends Cubit<CartState> {
       final orderId = result.data?['createOrderFromCart']?['id'];
       if (orderId != null) {
         await CacheHelper.putString(key: 'orderId', value: orderId);
+        await updateOrderProperties(orderId);
       }
       emit(CartCheckedOut());
     } catch (e) {

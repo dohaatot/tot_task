@@ -60,6 +60,10 @@ query Me {
         userType
         contact {
             id
+            emails
+            phones
+            lastName
+            firstName
             addresses {
                 items {
                     id
@@ -78,4 +82,3 @@ query Me {
     }
 }
 ''';
-

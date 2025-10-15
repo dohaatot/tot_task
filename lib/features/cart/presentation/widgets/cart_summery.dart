@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tot_task/core/constant/constants.dart';
 import 'package:tot_task/core/helpers/spacing_helper.dart';
+import 'package:tot_task/features/cart/presentation/widgets/cart_address_dialog.dart';
 import 'package:tot_task/features/cart/presentation/widgets/summary_row.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -34,11 +36,21 @@ class CartSummary extends StatelessWidget {
         children: [
           Align(
             alignment: AlignmentDirectional.topEnd,
-              child: TextButton(onPressed: (){},child: Text('Edit Address',style: textTheme.bodyMedium!.copyWith(color: AppColors.primary),)),),
+            child: TextButton(
+              onPressed: () {
+                showCartAddressDialog(context, cubit);
+
+              },
+              child: Text(
+                'Edit Address',
+                style: textTheme.bodyMedium!.copyWith(color: AppColors.primary),
+              ),
+            ),
+          ),
           CouponField(formKey: _formKey, cubit: cubit),
           verticalSpace(12.h),
           cubit.addedaddresses
-              ? SummaryRow(label: "Address", value: cubit.shippmentAddres ?? '')
+              ? SummaryRow(label: "Address", value: shippmentAddres ?? '')
               : SizedBox(),
           verticalSpace(8.h),
           SummaryRow(
