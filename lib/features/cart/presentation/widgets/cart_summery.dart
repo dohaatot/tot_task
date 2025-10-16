@@ -39,7 +39,6 @@ class CartSummary extends StatelessWidget {
             child: TextButton(
               onPressed: () {
                 showCartAddressDialog(context, cubit);
-
               },
               child: Text(
                 'Edit Address',
@@ -76,10 +75,7 @@ class CartSummary extends StatelessWidget {
                   onPressed:
                       () async =>
                           cubit.addedaddresses
-                              ? {
-                                await cubit.checkout(),
-                                showSuccessDialog(context, cubit),
-                              }
+                              ? {await cubit.checkout(context)}
                               : showCheckoutDialog(context, cubit),
                 ),
               ),

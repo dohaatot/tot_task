@@ -95,9 +95,10 @@ class OrdersScreen extends StatelessWidget {
                                   ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             Spacer(),
-                            CircleAvatar(
-                              radius: 20.r,
-                              backgroundColor: AppColors.primary,
+                            Container (
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20.r),
+                              ),
                               child: Text(
                                 status,
                                 style: Theme.of(context).textTheme.labelSmall,

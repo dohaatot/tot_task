@@ -8,6 +8,7 @@ import 'package:tot_task/core/constant/constants.dart';
 import 'package:tot_task/core/helpers/cache_helper.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_mutations.dart';
 import 'package:tot_task/features/cart/data/datasourse/graphql_queries.dart';
+import 'package:tot_task/features/cart/presentation/widgets/checkout_dialogs.dart';
 import 'package:tot_task/features/order/data/datasourse/graphql_mutations.dart';
 
 import '../../domain/entities/cart_item.dart';
@@ -98,6 +99,7 @@ class CartCubit extends Cubit<CartState> {
     emit(CartLoading());
     cartItemsList.clear();
     final userId = await CacheHelper.getData(key: 'userId');
+
     if (token == null) await getToken();
 
     try {
@@ -286,6 +288,16 @@ class CartCubit extends Cubit<CartState> {
       address = addressController.text;
     }
 
+    print(city);
+    print(country);
+    print(address);
+    print(userId);
+    print(cartId);
+    print(firstName);
+    print(lastName);
+    print(email);
+    print(phone);
+
     try {
       final result = await client.value.mutate(
         MutationOptions(
@@ -306,6 +318,9 @@ class CartCubit extends Cubit<CartState> {
       log(result.data.toString());
 
       if (result.hasException) {
+        print('qqqqqqqqqqqqqqqqq');
+        print(result.exception?.graphqlErrors.first.message);
+
         emit(
           CartError(
             "Failed to add address: ${result.exception?.graphqlErrors.first.message ?? 'Unknown error'}",
@@ -328,6 +343,7 @@ class CartCubit extends Cubit<CartState> {
         emit(CartError("Failed to retrieve shipping price."));
       }
     } catch (e) {
+      print(e.toString());
       emit(CartError("Unexpected error occurred"));
     }
   }
@@ -404,7 +420,7 @@ class CartCubit extends Cubit<CartState> {
     print(result.data.toString());
   }
 
-  Future<void> checkout() async {
+  Future<void> checkout(BuildContext context) async {
     try {
       final cartId = await CacheHelper.getData(key: 'cartId');
 
@@ -424,6 +440,9 @@ class CartCubit extends Cubit<CartState> {
         await CacheHelper.putString(key: 'orderId', value: orderId);
         await updateOrderProperties(orderId);
       }
+      showSuccessDialog(context, totalPrice);
+      await CacheHelper.removeData(key: 'shippmentId');
+
       emit(CartCheckedOut());
     } catch (e) {
       emit(CartError("Failed to checkout"));

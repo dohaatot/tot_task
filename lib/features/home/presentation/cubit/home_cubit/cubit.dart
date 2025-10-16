@@ -156,6 +156,9 @@ class HomeCubit extends Cubit<HomeStates> {
       final email = result.data?['me']?['contact']?['emails'][0];
       final phone = result.data?['me']?['contact']?['phones'][0];
 
+
+      await CacheHelper.putString(key: 'userId', value: userId);
+      await CacheHelper.putString(key: 'memberId', value: memberId);
       await CacheHelper.putString(key: 'firstName', value: firstName);
       await CacheHelper.putString(key: 'lastName', value: lastName);
       await CacheHelper.putString(key: 'email', value: email);

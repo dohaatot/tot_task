@@ -68,7 +68,7 @@ void showCheckoutDialog(BuildContext context, CartCubit cubit) {
   );
 }
 
-void showSuccessDialog(BuildContext context, CartCubit cubit) {
+void showSuccessDialog(BuildContext context,double totalPrice) {
   final textTheme = Theme.of(context).textTheme;
 
   showDialog(
@@ -78,14 +78,13 @@ void showSuccessDialog(BuildContext context, CartCubit cubit) {
         (_) => AlertDialog(
           title: Text("Order Successful!", style: textTheme.titleLarge),
           content: Text(
-            "Your order has been placed successfully.\n\nTotal: ${formatPrice(cubit.totalPrice)}",
+            "Your order has been placed successfully.\n\nTotal: ${formatPrice(totalPrice)}",
             style: textTheme.bodyMedium,
           ),
           actions: [
             TextButton(
               onPressed: () {
                 GoRouter.of(context).goNamed('home');
-                cubit.clearCart();
               },
               child: Text(
                 "OK",
