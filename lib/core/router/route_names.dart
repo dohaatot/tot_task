@@ -1,4 +1,5 @@
 class RouteNames {
+  static const splashScreen = 'splash';
   static const register = 'register';
   static const welcomeScreen = 'welcomeScreen';
   static const login = 'login';

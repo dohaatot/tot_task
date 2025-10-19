@@ -47,7 +47,7 @@ class MyApp extends StatelessWidget {
           client: client,
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
-            routerConfig: appRouter,
+            routerConfig: AppRouter().appRouter,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: cubit.currentMode,
