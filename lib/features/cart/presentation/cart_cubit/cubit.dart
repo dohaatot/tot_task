@@ -151,6 +151,7 @@ class CartCubit extends Cubit<CartState> {
   }
 
   Future<void> addItem(CartItem item) async {
+    emit(AddToCartCartLoading(productId:item.productId ));
     String cartId = await CacheHelper.getData(key: 'cartId') ?? '';
     final String? userId = await CacheHelper.getData(key: 'userId');
 
@@ -167,6 +168,7 @@ class CartCubit extends Cubit<CartState> {
           'userId': userId,
         },
       ),
+    
     );
 
     log(result.data.toString());

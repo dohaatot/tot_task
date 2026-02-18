@@ -8,5 +8,6 @@ class RouteNames {
   static const product = 'product';
   static const orders = 'orders';
   static const profile = 'profile';
+  static const favorites = 'favorites';
   static const payment = 'payment';
 }

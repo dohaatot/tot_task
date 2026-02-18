@@ -28,7 +28,9 @@ class HomeScreen extends StatelessWidget {
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: const BannerSlider()),
+            SliverToBoxAdapter(
+              child: SizedBox(height: 130.h, child: const BannerSlider()),
+            ),
             SliverToBoxAdapter(child: verticalSpace(15.h)),
             SliverToBoxAdapter(
               child: Row(

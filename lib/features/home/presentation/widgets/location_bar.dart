@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:tot_task/features/home/presentation/widgets/typing_widget.dart';
+
 import '../../../../core/helpers/spacing_helper.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/default_button.dart';
 
 class LocationBar extends StatelessWidget {
   const LocationBar({super.key});
@@ -14,7 +16,8 @@ class LocationBar extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        height: 40.h,
+        padding: EdgeInsets.symmetric(horizontal: 5.w),
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.lightGrey),
           borderRadius: BorderRadius.circular(25.r),
@@ -25,7 +28,7 @@ class LocationBar extends StatelessWidget {
             horizontalSpace(10.w),
             _locationText(textTheme),
             const Spacer(),
-             DefaultButton(title: 'Change',onPressed:() {},),
+            //DefaultButton(title: 'Change', onPressed: () {}),
           ],
         ),
       ),
@@ -34,19 +37,16 @@ class LocationBar extends StatelessWidget {
 }
 
 Widget _locationIcon(BuildContext context) {
-  return CircleAvatar(
-    radius: 18.r,
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    child: const Icon(Icons.location_on_outlined, color: AppColors.black),
-  );
+  return const Icon(Iconsax.search_normal, color: AppColors.black, size: 20);
 }
 
 Widget _locationText(TextTheme textTheme) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('Send to', style: textTheme.bodySmall),
-      Text('Egypt, Cairo', style: textTheme.bodyMedium),
-    ],
+  return Flexible(
+    child: Row(
+      children: [
+        Text('Search For : ', style: textTheme.bodySmall),
+        Flexible(child: TypingTextAnimation()),
+      ],
+    ),
   );
 }

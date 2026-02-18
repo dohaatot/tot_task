@@ -52,6 +52,8 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   intl: ^0.18.1
   webview_flutter: ^4.13.0
+  typing_text: ^1.0.4
+
 
 
 

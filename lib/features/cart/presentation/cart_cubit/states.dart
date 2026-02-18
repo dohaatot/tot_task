@@ -8,9 +8,13 @@ class CartDiscountRemoved extends CartState {}
 
 class CartLoading extends CartState {}
 
+class AddToCartCartLoading extends CartState {
+  String productId;
+
+  AddToCartCartLoading({required this.productId});
+}
+
 class CartCheckedOut extends CartState {}
-
-
 
 class CartError extends CartState {
   final String message;

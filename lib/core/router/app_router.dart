@@ -9,7 +9,6 @@ import 'package:tot_task/features/auth/presentation/screens/register_screen.dart
 import 'package:tot_task/features/auth/presentation/screens/welcome_screen.dart';
 import 'package:tot_task/features/cart/presentation/cart_cubit/cubit.dart';
 import 'package:tot_task/features/cart/presentation/screens/payment.dart';
-import 'package:tot_task/features/home/presentation/cubit/bottom_nav_cubit/cubit.dart';
 import 'package:tot_task/features/home/presentation/screens/home_layout.dart';
 import 'package:tot_task/features/home/presentation/screens/profile_screen.dart';
 import 'package:tot_task/features/order/presentation/screens/orders_screen.dart';
@@ -43,29 +42,32 @@ class AppRouter {
       ShellRoute(
         builder: (context, state, child) {
           return MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (_) => BottomNavCubit()),
-              BlocProvider(
-                create: (_) => CartCubit()..init(),
-              ), // <-- provide CartCubit here
-            ],
+            providers: [BlocProvider(create: (_) => CartCubit()..init())],
             child: child,
           );
         },
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (context, state, child) => HomeLayout(child: child),
-
             branches: [
               StatefulShellBranch(
                 routes: [_route('/', const HomeScreen(), RouteNames.home)],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  _route('/orders', const OrdersScreen(), RouteNames.orders),
+                ],
               ),
               StatefulShellBranch(
                 routes: [_route('/cart', const CartScreen(), RouteNames.cart)],
               ),
               StatefulShellBranch(
                 routes: [
-                  _route('/orders', const OrdersScreen(), RouteNames.orders),
+                  _route(
+                    '/favorites',
+                    const ProfileScreen(),
+                    RouteNames.favorites,
+                  ),
                 ],
               ),
               StatefulShellBranch(
