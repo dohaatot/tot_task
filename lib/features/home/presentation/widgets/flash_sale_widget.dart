@@ -58,7 +58,8 @@ class FlashSaleSection extends StatelessWidget {
         crossAxisCount: 2,
         childAspectRatio: 0.75,
         mainAxisSpacing: 12.h,
-        crossAxisSpacing: 12.w,
+        crossAxisSpacing: 12.w
+        ,
       ),
     );
   }
