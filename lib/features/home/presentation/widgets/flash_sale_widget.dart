@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tot_task/features/home/presentation/cubit/home_cubit/cubit.dart';
 import 'package:tot_task/features/home/presentation/cubit/home_cubit/states.dart';
 import 'package:tot_task/features/home/presentation/widgets/product_card.dart';
@@ -56,6 +57,8 @@ class FlashSaleSection extends StatelessWidget {
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         childAspectRatio: 0.75,
+        mainAxisSpacing: 12.h,
+        crossAxisSpacing: 12.w,
       ),
     );
   }
