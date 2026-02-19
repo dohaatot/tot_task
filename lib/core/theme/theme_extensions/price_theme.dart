@@ -12,7 +12,6 @@ class CustomPriceTheme extends ThemeExtension<CustomPriceTheme> {
 
   @override
   ThemeExtension<CustomPriceTheme> copyWith({
-    BoxDecoration? decoration,
     final Widget Function({
       required BuildContext context,
       required double currentPrice,

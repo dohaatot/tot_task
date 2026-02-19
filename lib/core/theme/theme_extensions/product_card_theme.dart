@@ -14,9 +14,9 @@ class CustomCardTheme extends ThemeExtension<CustomCardTheme> {
   final TextDirection? priceRatingDirection;
   final TextDirection? priceDirection;
   final TextDirection? ratingDirection;
-  final Widget Function(
-    BuildContext, String, String, String, double,
-  )? cartButton;
+  final Axis? direction;
+  final Widget Function(BuildContext, String, String, String, double)?
+  cartButton;
 
   const CustomCardTheme({
     required this.primaryColor,
@@ -32,7 +32,9 @@ class CustomCardTheme extends ThemeExtension<CustomCardTheme> {
     this.priceDirection,
     this.ratingDirection,
     this.priceRatingDirection,
-    this.cartButton,});
+    this.cartButton,
+    this.direction,
+  });
 
   @override
   ThemeExtension<CustomCardTheme> copyWith({
@@ -49,6 +51,8 @@ class CustomCardTheme extends ThemeExtension<CustomCardTheme> {
     TextDirection? priceDirection,
     TextDirection? ratingDirection,
     TextDirection? priceRatingDirection,
+    Widget Function(BuildContext, String, String, String, double)? cartButton,
+    Axis? direction,
   }) {
     return CustomCardTheme(
       primaryColor: primaryColor ?? this.primaryColor,
@@ -62,6 +66,10 @@ class CustomCardTheme extends ThemeExtension<CustomCardTheme> {
       cartButtonLeft: cartButtonLeft,
       cartButtonRight: cartButtonRight,
       priceRatingDirection: priceRatingDirection,
+      priceDirection: priceDirection,
+      ratingDirection: ratingDirection,
+      cartButton: cartButton,
+      direction: direction,
     );
   }
 

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 class CustomBodyTheme extends ThemeExtension<CustomBodyTheme> {
-  final Axis direction;
+  final Axis? direction;
   final Widget Function({
     required BuildContext context,
+    required String name,
     required double rate,
     required double price,
   })?
@@ -13,14 +14,19 @@ class CustomBodyTheme extends ThemeExtension<CustomBodyTheme> {
 
   @override
   ThemeExtension<CustomBodyTheme> copyWith({
-    BoxDecoration? decoration,
+    Axis? direction,
     final Widget Function({
       required BuildContext context,
       required double rate,
+      required String name,
+      required double price,
     })?
     cartButton,
   }) {
-    return CustomBodyTheme(bodyWidget: bodyWidget ?? bodyWidget);
+    return CustomBodyTheme(
+      bodyWidget: bodyWidget ?? bodyWidget,
+      direction: direction ?? direction,
+    );
   }
 
   @override

@@ -8,7 +8,6 @@ class CustomRateTheme extends ThemeExtension<CustomRateTheme> {
 
   @override
   ThemeExtension<CustomRateTheme> copyWith({
-    BoxDecoration? decoration,
     final Widget Function({
       required BuildContext context,
       required double rate,

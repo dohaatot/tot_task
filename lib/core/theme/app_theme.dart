@@ -1,118 +1,137 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tot_task/core/theme/theme_extensions/body_theme.dart';
 import 'package:tot_task/core/theme/theme_extensions/cart_button_theme.dart';
 
 import 'app_colors.dart';
+import 'theme_extensions/body_theme.dart';
+import 'theme_extensions/flash_sale_theme.dart';
+import 'theme_extensions/image_theme.dart';
 import 'theme_extensions/price_theme.dart';
 import 'theme_extensions/product_card_theme.dart';
+import 'theme_extensions/rate-theme.dart';
 
 class AppTheme {
   static ThemeData lightTheme = ThemeData(
-    extensions: <ThemeExtension>[
-      CustomBodyTheme(direction: Axis.vertical),
+    // extensions: <ThemeExtension>[
+    //   CustomProductImageTheme(width: 120.w, height: 120.h),
+    //   CustomFlashSaleTheme(
+    //     flashSaleSection:
+    //         ({required context, required itemCount, required itemBuilder}) =>
+    //             SliverList(
+    //               delegate: SliverChildBuilderDelegate((context, index) {
+    //                 return AspectRatio(
+    //                   aspectRatio: 2.5,
+    //                   child: itemBuilder(context, index),
+    //                 );
+    //               }, childCount: itemCount),
+    //             ),
+    //   ),
 
-      CustomPriceTheme(
-        priceWidget:
-            ({required context, required currentPrice, required oldPrice}) =>
-                Row(
-                  children: [
-                    Text(
-                      "\$$currentPrice",
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        color: AppColors.redColor,
-                        decoration: TextDecoration.overline,
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Text(
-                      "\$$oldPrice",
-                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
-                  ],
-                ),
-      ),
+    //   CustomBodyTheme(direction: Axis.vertical),
+    //   CustomPriceTheme(
+    //     priceWidget:
+    //         ({required context, required currentPrice, required oldPrice}) =>
+    //             Row(
+    //               mainAxisSize: MainAxisSize.min,
+    //               children: [
+    //                 Text(
+    //                   "\$$currentPrice",
+    //                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+    //                     color: AppColors.redColor,
+    //                     decoration: TextDecoration.overline,
+    //                   ),
+    //                 ),
+    //                 SizedBox(width: 6.w),
+    //                 Text(
+    //                   "\$$oldPrice",
+    //                   style: Theme.of(context).textTheme.bodySmall!.copyWith(
+    //                     decoration: TextDecoration.lineThrough,
+    //                   ),
+    //                 ),
+    //               ],
+    //             ),
+    //   ),
 
-      // CustomRateTheme(
-      //   productRate:
-      //       ({required context, required rate}) => Row(
-      //         children: [
-      //           for (int i = 0; i < rate; i++)
-      //             Icon(Icons.star, color: AppColors.rateColor),
-      //           for (int i = 0; i < 5 - rate; i++)
-      //             const Icon(Icons.star, color: AppColors.grey),
-      //         ],
-      //       ),
-      // ),
-      CustomCartButtonTheme(
-        cartButton:
-            ({
-              required BuildContext context,
-              required String productId,
-              required String title,
-              required String category,
-              required String image,
-              required double price,
-              required VoidCallback onPressed,
-            }) => IconButton(onPressed: onPressed, icon: const Icon(Icons.add)),
+    //   CustomRateTheme(
+    //     productRate:
+    //         ({required context, required rate}) => Row(
+    //           mainAxisSize: MainAxisSize.min,
+    //           children: [
+    //             for (int i = 0; i < rate; i++)
+    //               Icon(Icons.star, color: AppColors.rateColor),
+    //             for (int i = 0; i < 5 - rate; i++)
+    //               const Icon(Icons.star, color: AppColors.grey),
+    //           ],
+    //         ),
+    //   ),
+    //   CustomCartButtonTheme(
+    //     cartButton:
+    //         ({
+    //           required BuildContext context,
+    //           required String productId,
+    //           required String title,
+    //           required String category,
+    //           required String image,
+    //           required double price,
+    //           required VoidCallback onPressed,
+    //         }) => IconButton(onPressed: onPressed, icon: const Icon(Icons.add)),
 
-        // decoration: BoxDecoration(
-        //   shape: BoxShape.circle,
-        //   color: AppColors.white,
-        //   boxShadow: [
-        //     BoxShadow(
-        //       blurStyle: BlurStyle.outer,
-        //       color: Colors.grey.withOpacity(0.5),
-        //       spreadRadius: 1,
-        //       blurRadius: 1,
-        //       offset: const Offset(0, 1),
-        //     ),
-        //   ],
-        // ),
-      ),
-      CustomCardTheme(
-        borderRadius: 15,
-        cardBackgroundColor: AppColors.lightGrey,
-        cardPadding: const EdgeInsets.all(15),
-        cardTitleStyle: const TextStyle(
-          color: AppColors.black,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-        iconColor: AppColors.primary,
-        primaryColor: AppColors.primary,
-        cartButtonBottom: 10,
-        cartButtonRight: 10,
-        priceRatingDirection: TextDirection.rtl,
-        ratingDirection: TextDirection.ltr,
-        // cartButton: (context, productId, image, title, price) {
-        //   return Container(
-        //     decoration: BoxDecoration(
-        //       shape: BoxShape.circle,
-        //       boxShadow: [
-        //         BoxShadow(
-        //           blurStyle: BlurStyle.outer,
-        //           color: Colors.grey.withOpacity(0.5),
-        //           spreadRadius: 1,
-        //           blurRadius: 1,
-        //           offset: const Offset(0, 1),
-        //         ),
-        //       ],
-        //     ),
-        //     child: CartButton(
-        //       productId: productId,
-        //       image: image,
-        //       title: title,
-        //       price: price,
-        //       category: '',
-        //     ),
-        //   );
-        //  },
-      ),
-    ],
-    brightness: Brightness.light,
+    //     // decoration: BoxDecoration(
+    //     //   shape: BoxShape.circle,
+    //     //   color: AppColors.white,
+    //     //   boxShadow: [
+    //     //     BoxShadow(
+    //     //       blurStyle: BlurStyle.outer,
+    //     //       color: Colors.grey.withOpacity(0.5),
+    //     //       spreadRadius: 1,
+    //     //       blurRadius: 1,
+    //     //       offset: const Offset(0, 1),
+    //     //     ),
+    //     //   ],
+    //     // ),
+    //   ),
+    //   CustomCardTheme(
+    //     direction: Axis.horizontal,
+    //     borderRadius: 15,
+    //     cardBackgroundColor: AppColors.lightGrey,
+    //     cardPadding: const EdgeInsets.all(15),
+    //     cardTitleStyle: const TextStyle(
+    //       color: AppColors.black,
+    //       fontSize: 16,
+    //       fontWeight: FontWeight.w600,
+    //     ),
+    //     iconColor: AppColors.primary,
+    //     primaryColor: AppColors.primary,
+    //     cartButtonBottom: 10,
+    //     cartButtonRight: 10,
+    //     priceRatingDirection: TextDirection.rtl,
+    //     ratingDirection: TextDirection.ltr,
+    //     // cartButton: (context, productId, image, title, price) {
+    //     //   return Container(
+    //     //     decoration: BoxDecoration(
+    //     //       shape: BoxShape.circle,
+    //     //       boxShadow: [
+    //     //         BoxShadow(
+    //     //           blurStyle: BlurStyle.outer,
+    //     //           color: Colors.grey.withOpacity(0.5),
+    //     //           spreadRadius: 1,
+    //     //           blurRadius: 1,
+    //     //           offset: const Offset(0, 1),
+    //     //         ),
+    //     //       ],
+    //     //     ),
+    //     //     child: CartButton(
+    //     //       productId: productId,
+    //     //       image: image,
+    //     //       title: title,
+    //     //       price: price,
+    //     //       category: '',
+    //     //     ),
+    //     //   );
+    //     //  },
+    //   ),
+    // ],
+    // brightness: Brightness.light,
     primaryColor: AppColors.primary,
     scaffoldBackgroundColor: AppColors.white,
     colorScheme: const ColorScheme.light().copyWith(
