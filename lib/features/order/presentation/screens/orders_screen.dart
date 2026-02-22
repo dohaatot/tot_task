@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-import 'package:tot_task/core/helpers/spacing_helper.dart';
 import 'package:tot_task/core/theme/app_colors.dart';
+import 'package:tot_task/core/theme/orders_section_theme.dart';
 import 'package:tot_task/core/widgets/arrow_widget.dart';
-import 'package:tot_task/core/widgets/detailes_widget.dart';
+import 'package:tot_task/features/home/presentation/widgets/order_widget.dart';
 import 'package:tot_task/features/order/presentation/cubit/order_cubit.dart';
 import 'package:tot_task/features/order/presentation/cubit/order_state.dart';
 
@@ -14,6 +14,7 @@ class OrdersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<OrdersSectionTheme>();
     return Scaffold(
       appBar: AppBar(
         title: const Text("Orders"),
@@ -29,8 +30,9 @@ class OrdersScreen extends StatelessWidget {
                 return const Center(child: Text("No orders found."));
               }
 
-              return ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.h),
+              return _buildGrid(
+                context: context,
+                theme: theme ?? OrdersSectionTheme(),
                 itemCount: state.orders.length,
                 itemBuilder: (context, index) {
                   final order = state.orders[index];
@@ -65,78 +67,14 @@ class OrdersScreen extends StatelessWidget {
                           ).format(DateTime.parse(createdDateRaw))
                           : 'Unknown';
 
-                  return Container(
-                    margin: EdgeInsets.only(bottom: 12.h),
-                    padding: EdgeInsets.all(12.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withOpacity(0.1),
-                          blurRadius: 8.r,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              "Order ",
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              "#$orderNumber",
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                            Spacer(),
-                            Container (
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20.r),
-                              ),
-                              child: Text(
-                                status,
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        verticalSpace(12.h),
-
-                        DetailesWidget(
-                          icon: Icons.date_range_outlined,
-                          value: createdDate,
-                        ),
-                        verticalSpace(5.h),
-                        DetailesWidget(
-                          icon: Icons.source_outlined,
-                          value: sourceName!,
-                        ),
-                        verticalSpace(5.h),
-                        DetailesWidget(
-                          icon: Icons.location_on,
-                          value: addressLine1,
-                        ),
-
-                        verticalSpace(5.h),
-                        DetailesWidget(
-                          icon: Icons.local_shipping,
-                          value: shippingPrice,
-                        ),
-                        verticalSpace(5.h),
-
-                        DetailesWidget(
-                          icon: Icons.monetization_on_sharp,
-                          value: totalAmount,
-                        ),
-                      ],
-                    ),
+                  return OrderWidget(
+                    orderNumber: orderNumber,
+                    status: status,
+                    createdDate: createdDate,
+                    sourceName: sourceName,
+                    addressLine1: addressLine1,
+                    shippingPrice: shippingPrice,
+                    totalAmount: totalAmount,
                   );
                 },
               );
@@ -152,4 +90,22 @@ class OrdersScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _buildGrid({
+  required BuildContext context,
+  required OrdersSectionTheme theme,
+  required int itemCount,
+  required Widget Function(BuildContext, int) itemBuilder,
+}) {
+  return theme.ordersSection?.call(
+        context: context,
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+      ) ??
+      ListView.builder(
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.h),
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+      );
 }

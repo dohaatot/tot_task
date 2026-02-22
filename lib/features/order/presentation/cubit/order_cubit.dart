@@ -20,9 +20,8 @@ class OrderCubit extends Cubit<OrderState> {
         variables: {'userId': userId},
       ),
     );
-  
 
     log(result.data.toString());
-    emit(OrderLoaded(result.data?['orders']?['items']));
+    emit(OrderLoaded(result.data?['orders']?['items'] ?? []));
   }
 }
